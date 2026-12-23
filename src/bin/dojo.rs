@@ -4,6 +4,19 @@ use dojo::train::{exam, play, Reward, Rival, Trainer};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Instant;
 
+const USAGE: &str = "\
+Trains a sumo robot and measures it over 1000 matches per rival.
+
+  --generations N   how long to train (100)
+  --seed N          starting point of every random draw (1)
+  --threads N       workers (8)
+  --pairs N         mirrored candidates per generation
+  --matches N       matches per candidate
+  --sigma N         exploration, in thousandths (80)
+  --rate N          learning rate, in thousandths (30)
+  --out FILE        write the robot at several ages, as the page reads it
+  --header FILE     write the champion as a C header";
+
 fn exit(message: &str) -> ! {
     eprintln!("{message}");
     std::process::exit(2)
@@ -11,12 +24,23 @@ fn exit(message: &str) -> ! {
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
-    let number = |name: &str, default: usize| {
-        args.iter()
-            .position(|a| a == name)
-            .and_then(|i| args.get(i + 1))
-            .and_then(|v| v.parse().ok())
-            .unwrap_or(default)
+    if args.iter().any(|a| a == "--help" || a == "-h") {
+        println!("{USAGE}");
+        return;
+    }
+    for pair in args[1..].chunks(2) {
+        if !USAGE.contains(&format!("  {} ", pair[0])) {
+            exit(&format!("unknown option {}\n\n{USAGE}", pair[0]));
+        }
+        if pair.len() < 2 {
+            exit(&format!("{} needs a value", pair[0]));
+        }
+    }
+    let number = |name: &str, default: usize| match args.iter().position(|a| a == name) {
+        None => default,
+        Some(i) => args[i + 1]
+            .parse()
+            .unwrap_or_else(|_| exit(&format!("{name} needs a whole number"))),
     };
     let generations = number("--generations", 100);
     let threads = number("--threads", 8);
