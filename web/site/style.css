@@ -1,0 +1,150 @@
+@font-face {
+  font-family: Archivo;
+  src: url(archivo.woff2) format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+:root {
+  --floor: #dedbd2;
+  --ink: #161613;
+  --mine: #0b7343;
+  --theirs: #c8371b;
+  font: 17px/1.45 Archivo, system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--floor);
+}
+* { box-sizing: border-box; }
+h1, h2, p, figure { margin: 0; }
+body {
+  margin: 0;
+  min-width: 320px;
+  padding: 0 clamp(16px, 3vw, 48px);
+  /* gym floor: large tiles with thin joints */
+  background-size: 220px 220px;
+  background-image:
+    linear-gradient(#cbc7bc 2px, #0000 2px),
+    linear-gradient(90deg, #cbc7bc 2px, #0000 2px);
+  background-color: var(--floor);
+}
+button, input { font: inherit; color: inherit; }
+button {
+  cursor: pointer;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background: var(--floor);
+  font-weight: 600;
+}
+button:disabled { opacity: 1; color: #6b675c; border-color: #8a8678; cursor: not-allowed; }
+button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+:focus-visible { outline: 3px solid #1d4fd7; outline-offset: 3px; }
+header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 46ch) 1fr;
+  gap: 8px clamp(20px, 3vw, 48px);
+  align-items: end;
+  padding: 26px 0 22px;
+}
+h1 {
+  font-size: clamp(64px, 9vw, 138px);
+  font-weight: 850;
+  font-stretch: 118%;
+  line-height: 0.8;
+  letter-spacing: -0.05em;
+}
+header p { font-size: 18px; background: var(--floor); }
+nav { justify-self: end; display: flex; gap: 20px; align-items: center; }
+nav a, nav button {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  font-weight: 600;
+}
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(330px, 430px);
+  gap: clamp(24px, 3.4vw, 56px);
+  align-items: start;
+}
+#stage {
+  position: sticky;
+  top: 12px;
+  width: 100%;
+  max-width: max(400px, 100svh - 280px);
+  min-width: 0;
+  justify-self: center;
+}
+#board {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 12px;
+  align-items: baseline;
+  background: var(--floor);
+  padding-bottom: 6px;
+}
+#board b { font-size: 34px; font-weight: 800; font-stretch: 110%; line-height: 1; }
+#board span { font-weight: 600; }
+.mine { color: var(--mine); }
+.theirs { color: var(--theirs); text-align: right; }
+#clock { font-variant-numeric: tabular-nums; font-weight: 600; }
+#ring {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  touch-action: none;
+}
+#ring[data-manual="true"] { cursor: crosshair; }
+#status { min-height: 1.5em; margin-top: 4px; font-weight: 600; background: var(--floor); }
+#views { display: flex; flex-wrap: wrap; gap: 0; margin-top: 8px; }
+#views button + button { margin-left: -2px; }
+#pause { margin-left: auto !important; }
+#panel { display: grid; gap: 30px; padding-bottom: 30px; background: var(--floor); }
+h2 { font-size: 25px; font-weight: 800; font-stretch: 108%; line-height: 1.05; letter-spacing: -0.02em; margin-bottom: 10px; }
+.choice { display: grid; grid-template-columns: 1fr 1fr; }
+.choice button { margin: 0 -2px -2px 0; }
+#age-text, #rival-text { margin-top: 12px; }
+#school > p { margin-bottom: 14px; }
+input[type="range"] {
+  appearance: none;
+  width: 100%;
+  height: 34px;
+  margin: 0;
+  background: linear-gradient(var(--ink) 0 0) center / 100% 3px no-repeat;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 22px;
+  height: 28px;
+  background: var(--mine);
+  border: 2px solid var(--ink);
+}
+input[type="range"]::-moz-range-thumb {
+  width: 18px;
+  height: 24px;
+  border-radius: 0;
+  background: var(--mine);
+  border: 2px solid var(--ink);
+}
+#slider { margin-top: 14px; }
+#taste { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 22px; margin-bottom: 14px; }
+.main { background: var(--mine); color: #fff; min-width: 190px; }
+#progress { margin-top: 16px; }
+#chart { display: block; width: 100%; height: 170px; }
+figcaption { margin-top: 6px; }
+footer { padding: 10px 0 40px; max-width: 80ch; }
+footer p { background: var(--floor); }
+@media (max-width: 940px) {
+  header { grid-template-columns: 1fr auto; align-items: start; }
+  header p { grid-column: 1 / -1; order: 1; }
+  main { grid-template-columns: minmax(0, 1fr); }
+  #stage { position: static; max-width: 640px; }
+}

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dojô: um robô de sumô que aprende sozinho</title>
+  <meta name="description" content="Treine um robô de sumô no navegador, lute contra ele e leve o cérebro para um ESP32.">
+  <meta name="theme-color" content="#dedbd2">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23fff'/%3E%3Crect x='2' y='2' width='12' height='12' fill='%23141414'/%3E%3Crect x='4' y='6' width='4' height='4' fill='%2312894f'/%3E%3Crect x='9' y='6' width='4' height='4' fill='%23ea4a2c'/%3E%3C/svg%3E">
+  <link rel="preload" href="archivo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1 data-t="title"></h1>
+    <p data-t="lead"></p>
+    <nav>
+      <a href="https://github.com/Bappoz/sumo-dojo" data-t="code"></a>
+      <button type="button" id="language"></button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="stage">
+      <div id="board">
+        <p class="mine"><b id="wins">0</b> <span id="name-a"></span></p>
+        <p id="clock"></p>
+        <p class="theirs"><span id="name-b"></span> <b id="losses">0</b></p>
+      </div>
+      <canvas id="ring" tabindex="0" role="img"></canvas>
+      <p id="status" role="status"></p>
+      <div id="views" role="group">
+        <button type="button" id="see-match" aria-pressed="true" data-t="seeMatch"></button>
+        <button type="button" id="see-grid" aria-pressed="false" data-t="seeGrid" disabled></button>
+        <button type="button" id="pause"></button>
+      </div>
+    </section>
+
+    <section id="panel">
+      <div id="age">
+        <h2 data-t="ageTitle"></h2>
+        <div class="choice" role="group" id="robots">
+          <button type="button" data-robot="champion" aria-pressed="true" data-t="champion"></button>
+          <button type="button" data-robot="yours" aria-pressed="false" data-t="yours" disabled></button>
+        </div>
+        <input type="range" id="slider" min="0" step="1">
+        <p id="age-text"></p>
+      </div>
+
+      <div>
+        <h2 data-t="rivalTitle"></h2>
+        <div class="choice" role="group" id="rivals">
+          <button type="button" data-rival="0" aria-pressed="false" data-t="rival0"></button>
+          <button type="button" data-rival="1" aria-pressed="false" data-t="rival1"></button>
+          <button type="button" data-rival="2" aria-pressed="true" data-t="rival2"></button>
+          <button type="button" data-rival="4" aria-pressed="false" data-t="rival4"></button>
+        </div>
+        <p id="rival-text"></p>
+      </div>
+
+      <div id="school">
+        <h2 data-t="trainTitle"></h2>
+        <p data-t="trainText"></p>
+        <div id="taste">
+          <label><span data-t="hunt"></span><input type="range" id="hunt" min="0" max="2" step="0.1" value="0.5"></label>
+          <label><span data-t="push"></span><input type="range" id="push" min="0" max="2" step="0.1" value="0.5"></label>
+          <label><span data-t="caution"></span><input type="range" id="caution" min="0" max="2" step="0.1" value="0.2"></label>
+          <label><span data-t="haste"></span><input type="range" id="haste" min="0" max="2" step="0.1" value="0.3"></label>
+        </div>
+        <button type="button" id="train" class="main"></button>
+        <button type="button" id="restart" data-t="restart" hidden></button>
+        <figure id="progress" hidden>
+          <canvas id="chart" role="img"></canvas>
+          <figcaption id="progress-text"></figcaption>
+        </figure>
+      </div>
+
+      <div>
+        <h2 data-t="takeTitle"></h2>
+        <p data-t="takeText"></p>
+        <button type="button" id="download"></button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p data-t="honest"></p>
+  </footer>
+  <noscript>This page needs JavaScript and WebAssembly.</noscript>
+  <script type="module" src="main.js"></script>
+</body>
+</html>

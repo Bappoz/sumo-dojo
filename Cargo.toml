@@ -1,0 +1,21 @@
+[package]
+name = "sumo-dojo"
+version = "0.1.0"
+edition = "2021"
+description = "Train a sumo robot in the browser and export its brain to an ESP32"
+license = "MIT"
+repository = "https://github.com/Bappoz/sumo-dojo"
+
+[lib]
+name = "dojo"
+crate-type = ["cdylib", "rlib"]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+chunks_exact_to_as_chunks = "allow"
