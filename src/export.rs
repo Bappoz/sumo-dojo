@@ -2,6 +2,7 @@
 
 use crate::policy::{Net, HIDDEN, INPUTS, OUTPUTS, PARAMS};
 use crate::rng::Rng;
+use crate::robot::{LINE_COUNT, TOF_COUNT};
 use std::fmt::Write;
 
 const CHECKS: usize = 6;
@@ -18,7 +19,7 @@ pub fn header(weights: &[f32]) -> String {
          float in[DOJO_INPUTS] = {{\n\
          \x20 1 - d/1.6 for each distance sensor in metres, left to right (0 when nothing is seen),\n\
          \x20 1 on the white border and 0 on black: front left, front right, back,\n\
-         \x20 yaw rate in rad/s divided by 10, positive to the left,\n\
+         \x20 yaw rate in rad/s divided by 10, positive to the left (dojo_step limits it to 1),\n\
          \x20 motor current over stall current: left, right,\n\
          \x20 the last two outputs (dojo_step fills these in)\n\
          }};\n\
@@ -27,8 +28,9 @@ pub fn header(weights: &[f32]) -> String {
          Call dojo_reset() before each match and dojo_selftest() once at boot:\n\
          it returns the largest error against the simulator and should stay below 0.001. */\n\
          #ifndef DOJO_BRAIN_H\n#define DOJO_BRAIN_H\n#include <math.h>\n\n\
-         #define DOJO_INPUTS {INPUTS}\n#define DOJO_HIDDEN {HIDDEN}\n#define DOJO_OUTPUTS {OUTPUTS}\n\n",
-        PARAMS * 4
+         #define DOJO_INPUTS {INPUTS}\n#define DOJO_HIDDEN {HIDDEN}\n#define DOJO_OUTPUTS {OUTPUTS}\n#define DOJO_GYRO {}\n\n",
+        PARAMS * 4,
+        TOF_COUNT + LINE_COUNT,
     );
     table(&mut out, "dojo_weights", weights);
     out.push_str(
@@ -39,6 +41,8 @@ static void dojo_reset(void) {
 }
 
 static void dojo_step(float in[DOJO_INPUTS], float out[DOJO_OUTPUTS]) {
+  if (in[DOJO_GYRO] > 1) in[DOJO_GYRO] = 1;
+  if (in[DOJO_GYRO] < -1) in[DOJO_GYRO] = -1;
   const float *w = dojo_weights;
   float next[DOJO_HIDDEN];
   for (int i = 0; i < DOJO_OUTPUTS; i++) in[DOJO_INPUTS - DOJO_OUTPUTS + i] = dojo_last[i];

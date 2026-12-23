@@ -33,6 +33,8 @@ pub struct Contact {
 pub struct World {
     pub robots: [Robot; 2],
     pub contact: Option<Contact>,
+    /// The robots touched at some point of the last control period.
+    pub touched: bool,
     pub outcome: Outcome,
     pub limit: f32,
     tick: usize,
@@ -87,6 +89,7 @@ impl World {
                 Robot::new(builds[1], b.0, b.1),
             ],
             contact: None,
+            touched: false,
             outcome: Outcome::Running,
             limit,
             tick: 0,
@@ -126,6 +129,7 @@ impl World {
                 }
             });
         }
+        self.touched = false;
         for _ in 0..SUBSTEPS {
             if self.outcome != Outcome::Running {
                 break;
@@ -138,6 +142,7 @@ impl World {
     fn substep(&mut self) {
         self.tick += 1;
         self.contact = find_contact(&self.robots[0], &self.robots[1]);
+        self.touched |= self.contact.is_some();
         self.wedge();
         for robot in &mut self.robots {
             robot.drive(DT);

@@ -32,13 +32,13 @@ Champion shipped with the page, on 1,000 matches per opponent that were not used
 
 | Opponent | Wins | Draws | Losses |
 | --- | --- | --- | --- |
-| Parked box | 989 | 5 | 6 |
-| Wanderer, avoids the border | 907 | 87 | 6 |
-| Hunter, searches, aims and charges | 675 | 30 | 295 |
+| Parked box | 1000 | 0 | 0 |
+| Wanderer, avoids the border | 905 | 90 | 5 |
+| Hunter, searches, aims and charges | 692 | 33 | 275 |
 
-The hunter has the same body, the same sensors and a decent hand-written strategy, so it is a hard baseline. Three independent trainings ended between 64% and 68% against it.
+The hunter has the same body, the same sensors and a decent hand-written strategy, so it is a hard baseline. Three independent trainings ended between 67% and 69% against it.
 
-These numbers come from `cargo run --release -- --seed 1 --generations 500 --pairs 64 --matches 10`, which took under five minutes on a laptop with other work running.
+These numbers come from `cargo run --release -- --seed 1 --generations 500 --pairs 64 --matches 10`, which took about two minutes on a laptop with other work running.
 
 ## On the robot
 

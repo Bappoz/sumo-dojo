@@ -48,6 +48,7 @@ export const text = {
     draw: "Empate: o tempo acabou.",
     ring: "Tablado visto de cima. O robô verde é o que aprendeu; o vermelho é o adversário.",
     grid: (g, w, n) => `Geração ${g}: ${w} de ${n} já venceram esta luta.`,
+    trainFailed: "O treino parou por um erro. Toque em “Continuar treinando” para tentar de novo.",
     failed: "Não consegui carregar o simulador. Recarregue a página.",
   },
   en: {
@@ -99,6 +100,7 @@ export const text = {
     draw: "Draw: time is up.",
     ring: "Ring seen from above. The green robot is the one that learned; the red one is the opponent.",
     grid: (g, w, n) => `Generation ${g}: ${w} of ${n} have already won this match.`,
+    trainFailed: "Training stopped because of an error. Press “Keep training” to try again.",
     failed: "Could not load the simulator. Reload the page.",
   },
 };

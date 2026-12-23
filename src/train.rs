@@ -49,7 +49,7 @@ pub fn play(players: &mut [Player; 2], seed: u64, spread: f32, reward: &Reward) 
         let distance = gap.len().max(1e-3);
         hunt += me.dir().dot(gap) / distance * (1.0 - distance / 3.2);
         danger += (edge(me.pos) - 0.75).max(0.0) * 4.0;
-        if world.contact.is_some() {
+        if world.touched {
             pushed += edge(other.pos) - before;
         }
         steps += 1.0;
@@ -102,6 +102,8 @@ pub struct Trainer {
     pub league: Vec<Vec<f32>>,
     pub generation: usize,
     pub seed: u64,
+    /// Steps the optimizer has taken. Not the generation: a resumed robot starts with a new optimizer.
+    updates: i32,
     m: Vec<f32>,
     v: Vec<f32>,
 }
@@ -117,6 +119,7 @@ impl Trainer {
             league: Vec::new(),
             generation: 0,
             seed,
+            updates: 0,
             m: vec![0.0; PARAMS],
             v: vec![0.0; PARAMS],
         }
@@ -182,6 +185,7 @@ impl Trainer {
             league: nets.collect(),
             generation: data[2] as usize,
             seed: u64::from(data[0].to_bits()) | u64::from(data[1].to_bits()) << 32,
+            updates: 0,
             m: vec![0.0; PARAMS],
             v: vec![0.0; PARAMS],
         })
@@ -259,6 +263,10 @@ impl Trainer {
     /// Moves the center with the scores of every candidate, in order.
     pub fn update(&mut self, scores: &[f32]) {
         assert_eq!(scores.len(), self.candidates());
+        assert!(
+            self.config.pairs > 0 && self.config.sigma > 0.0,
+            "a generation without variation teaches nothing"
+        );
         let mut order: Vec<usize> = (0..scores.len()).collect();
         order.sort_by(|a, b| scores[*a].total_cmp(&scores[*b]));
         // centered ranks: one lucky match cannot dominate the step
@@ -276,7 +284,8 @@ impl Trainer {
         }
         self.generation += 1;
         let scale = 1.0 / (self.config.pairs as f32 * self.config.sigma);
-        let t = self.generation as i32;
+        self.updates += 1;
+        let t = self.updates;
         let (b1, b2) = (0.9f32, 0.999f32);
         // smaller steps as the robot matures
         let cool = 1.0 / (1.0 + self.generation as f32 / 1000.0);

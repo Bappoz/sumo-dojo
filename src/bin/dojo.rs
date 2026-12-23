@@ -4,6 +4,11 @@ use dojo::train::{exam, play, Reward, Rival, Trainer};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Instant;
 
+fn exit(message: &str) -> ! {
+    eprintln!("{message}");
+    std::process::exit(2)
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     let number = |name: &str, default: usize| {
@@ -20,6 +25,12 @@ fn main() {
     trainer.config.matches = number("--matches", trainer.config.matches);
     trainer.config.sigma = number("--sigma", 80) as f32 / 1000.0;
     trainer.config.rate = number("--rate", 30) as f32 / 1000.0;
+    if threads == 0 || trainer.config.pairs == 0 || trainer.config.matches == 0 {
+        exit("--threads, --pairs and --matches must be at least 1");
+    }
+    if trainer.config.sigma == 0.0 {
+        exit("--sigma must be at least 1 (thousandths)");
+    }
     let start = Instant::now();
     let mut hunters = [
         Player::Script(Script::new(2, 0)),
@@ -40,7 +51,7 @@ fn main() {
         let g = trainer.generation;
         if g >= 200 && g.is_multiple_of(20) {
             // the champion is chosen on matches that are neither training nor the final exam
-            let wins: usize = parallel(3 * threads, threads, |i| {
+            let wins: usize = parallel(18, threads, |i| {
                 exam(
                     &trainer.center,
                     &Rival::Script(if i % 3 == 0 { 1 } else { 2 }),
@@ -58,7 +69,7 @@ fn main() {
             album.push((g, trainer.center.clone()));
         }
         if trainer.generation.is_multiple_of(20) {
-            let tables = parallel(3 * threads, threads, |i| {
+            let tables = parallel(18, threads, |i| {
                 exam(
                     &trainer.center,
                     &Rival::Script(i % 3),

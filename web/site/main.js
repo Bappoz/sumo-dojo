@@ -141,7 +141,7 @@ function frame(time) {
 }
 
 // ---- training ----
-const training = { on: false, generation: 0, workers: [], waiting: [], scores: null, left: 0, marks: [] };
+const training = { on: false, generation: 0, workers: [], waiting: [], scores: null, left: 0, marks: [], epoch: 0 };
 
 function reward() {
   return Object.fromEntries(["hunt", "push", "caution", "haste"].map((id) => [id, Number($(id).value)]));
@@ -159,10 +159,21 @@ function startWorkers() {
   }
 }
 
-function fail() {
+/** Forgets the generation in progress. Late answers carry an old epoch and are ignored. */
+function abandon() {
+  training.epoch++;
   training.on = false;
-  $("status").textContent = t.failed;
+  training.scores = null;
+  training.waiting = [];
+}
+
+function fail() {
+  abandon();
+  for (const worker of training.workers) worker.terminate();
+  training.workers = [];
+  training.failed = true;
   buttons();
+  progress();
 }
 
 function generation() {
@@ -175,17 +186,18 @@ function generation() {
     Array.from({ length: Math.min(4, total - 4 * k) }, (_, j) => 4 * k + j),
   );
   for (const worker of training.workers) {
-    worker.postMessage({ kind: "pack", pack });
+    worker.postMessage({ kind: "pack", pack, epoch: training.epoch });
     feed(worker);
   }
 }
 
 function feed(worker) {
   const list = training.waiting.pop();
-  if (list) worker.postMessage({ kind: "score", from: training.generation, list });
+  if (list) worker.postMessage({ kind: "score", list });
 }
 
 function receive(worker, data) {
+  if (data.epoch !== training.epoch) return;
   if (data.kind === "error") return fail();
   if (data.kind === "exam") {
     const rates = data.tables.map(([w, d, l]) => w / (w + d + l));
@@ -193,7 +205,7 @@ function receive(worker, data) {
     state.history.sort((a, b) => a.generation - b.generation);
     return progress();
   }
-  if (data.from !== training.generation || !training.scores) return;
+  if (!training.scores) return;
   data.list.forEach((index, i) => (training.scores[index] = data.scores[i]));
   training.left -= data.list.length;
   if (training.left) return feed(worker);
@@ -218,7 +230,7 @@ function finishGeneration() {
     if (g <= 40 || g % 20 === 0) state.yours.push({ generation: g, weights });
     else state.yours[state.yours.length - 1] = { generation: g, weights };
     if (latest) state.age.yours = state.yours.length - 1;
-    training.workers[g % training.workers.length].postMessage({ kind: "exam", generation: g, weights, matches: 40, offset: 5000 });
+    training.workers[g % training.workers.length].postMessage({ kind: "exam", epoch: training.epoch, generation: g, weights, matches: 40, offset: 5000 });
     ages();
     save();
   }
@@ -227,8 +239,12 @@ function finishGeneration() {
 }
 
 function train() {
+  training.failed = false;
   if (training.on) {
     training.on = false;
+  } else if (training.scores) {
+    // stopped and resumed inside the same generation: it simply goes on
+    training.on = true;
   } else {
     startWorkers();
     const saved = state.yours.at(-1);
@@ -244,7 +260,9 @@ function train() {
     }
     training.on = true;
     training.marks = [];
-    if (!training.scores) generation();
+    generation();
+  }
+  if (training.on) {
     choose("robot", "yours");
     show("grid");
   }
@@ -253,8 +271,8 @@ function train() {
 }
 
 function restart() {
-  training.on = false;
-  training.scores = null;
+  training.failed = false;
+  abandon();
   training.generation = 0;
   state.yours = [];
   state.history = [];
@@ -339,9 +357,11 @@ function progress() {
   if ($("progress").hidden) return;
   const latest = state.history.at(-1);
   const g = training.generation || latest?.generation || 0;
-  $("progress-text").textContent = latest
-    ? t.progress(g, state.rate.toLocaleString(lang), Math.round(latest.rates[2] * 100))
-    : t.progressWait(g);
+  $("progress-text").textContent = training.failed
+    ? t.trainFailed
+    : latest
+      ? t.progress(g, state.rate.toLocaleString(lang), Math.round(latest.rates[2] * 100))
+      : t.progressWait(g);
   chart($("chart"), state.history, [t.rival0, t.rival1, t.rival2]);
 }
 
